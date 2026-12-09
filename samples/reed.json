@@ -1,0 +1,185 @@
+{
+  "key": "reed-folio",
+  "title": "芦岸编校札记",
+  "root": {
+    "id": "volume",
+    "kind": "folio",
+    "children": [
+      {
+        "id": "reed",
+        "kind": "section",
+        "children": [
+          {
+            "id": "opening",
+            "kind": "heading",
+            "children": [
+              {
+                "id": "opening-title",
+                "kind": "run",
+                "text": "芦岸标本"
+              }
+            ]
+          },
+          {
+            "id": "intro",
+            "kind": "para",
+            "children": [
+              {
+                "id": "intro-text",
+                "kind": "run",
+                "text": "晨间记录从浅湾开始。排字前先核对本节用语与材料顺序。"
+              }
+            ]
+          },
+          {
+            "id": "order",
+            "kind": "list",
+            "children": [
+              {
+                "id": "first",
+                "kind": "item",
+                "children": [
+                  {
+                    "id": "first-note",
+                    "kind": "para",
+                    "children": [
+                      {
+                        "id": "first-note-text",
+                        "kind": "run",
+                        "text": "收集浅滩的叶片。"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "second",
+                "kind": "item",
+                "children": [
+                  {
+                    "id": "second-note",
+                    "kind": "para",
+                    "children": [
+                      {
+                        "id": "second-note-text",
+                        "kind": "run",
+                        "text": "记录叶缘的宽度。"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "attrs": {
+              "style": "number",
+              "start": 3
+            }
+          },
+          {
+            "id": "aside",
+            "kind": "quote",
+            "children": [
+              {
+                "id": "quotation",
+                "kind": "para",
+                "children": [
+                  {
+                    "id": "quotation-text",
+                    "kind": "run",
+                    "text": "潮线随晨风逐渐后退。"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "quay",
+        "kind": "section",
+        "children": [
+          {
+            "id": "quay-h",
+            "kind": "heading",
+            "children": [
+              {
+                "id": "quay-h-title",
+                "kind": "run",
+                "text": "岸线抄录"
+              }
+            ]
+          },
+          {
+            "id": "quay-p",
+            "kind": "para",
+            "children": [
+              {
+                "id": "quay-p-text",
+                "kind": "run",
+                "text": "退潮后的石阶留有浅色水痕。"
+              }
+            ],
+            "attrs": {
+              "align": "margin"
+            }
+          }
+        ]
+      },
+      {
+        "id": "atlas",
+        "kind": "section",
+        "children": [
+          {
+            "id": "atlas-h",
+            "kind": "heading",
+            "children": [
+              {
+                "id": "atlas-h-title",
+                "kind": "run",
+                "text": "图册附记"
+              }
+            ]
+          },
+          {
+            "id": "card",
+            "kind": "panel",
+            "children": [
+              {
+                "id": "caption",
+                "kind": "label",
+                "children": [
+                  {
+                    "id": "caption-run",
+                    "kind": "run",
+                    "text": "甲组记录"
+                  }
+                ]
+              },
+              {
+                "id": "swatch",
+                "kind": "para",
+                "children": [
+                  {
+                    "id": "swatch-run",
+                    "kind": "run",
+                    "text": "标本袋用柔色区分。",
+                    "attrs": {
+                      "tone": "soft"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rule",
+            "kind": "divider",
+            "attrs": {
+              "weight": 2
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
