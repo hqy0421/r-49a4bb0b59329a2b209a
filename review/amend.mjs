@@ -70,6 +70,13 @@ export function suggestedCorrections(inspection, issue) {
   if (issue.code === "attribute" || issue.code === "bullet-start") {
     actions.push({type: "clear-attribute", id: node.id, field: issue.field});
   }
+  if (issue.code.startsWith("continue-")) {
+    actions.push({
+      type: "clear-attribute",
+      id: node.id,
+      field: issue.field || "continues"
+    });
+  }
   if (issue.code === "value" && rules) {
     const field = rules.attributes[issue.field];
     const values = field.type === "enum" ? field.values : [field.min, field.max];

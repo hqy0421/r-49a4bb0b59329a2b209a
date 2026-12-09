@@ -13,7 +13,13 @@ const definitions = new Map([
   ["extra-text", ["structure", "容器直接携带文字", "把文字排入合约允许的文字节点。"]],
   ["text-limit", ["copy", "单段文字超过契约上限", "把文字分成几个可独立核校的文字节点。"]],
   ["bullet-start", ["copy", "无号列表声明了起号", "核对名单是顺序编号还是项目符号。"]],
-  ["list-overflow", ["composition", "编号超出二位数", "调整起号或拆分名单。"]]
+  ["list-overflow", ["composition", "编号超出二位数", "调整起号或拆分名单。"]],
+  ["continue-missing", ["structure", "接续名单不存在", "把接续属性指向同一份稿中实际存在的编号名单标识，或移除该标记。"]],
+  ["continue-target", ["structure", "接续目标不是名单", "改指一份顺序编号名单，或移除接续标记按普通名单排号。"]],
+  ["continue-order", ["structure", "接续前段次序倒置", "把前段名单移回接续名单之前的章节或位置，再重新取样。"]],
+  ["continue-cycle", ["structure", "接续链出现回环", "打断其中一条接续标记，使续号沿单一方向连到最早的名单。"]],
+  ["continue-blocked", ["structure", "前段未通过当前版核校", "先处理前段章节的拒收理由，使其在当前版别下可取样，再接续编号。"]],
+  ["continue-overflow", ["composition", "接续末号超出二位数", "缩短或拆分整条接续链上的名单，或移除接续标记改由本节自身起号。"]]
 ]);
 
 export function reasonFor(code) {

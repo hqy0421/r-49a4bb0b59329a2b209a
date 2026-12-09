@@ -10,6 +10,9 @@ export function unitDossier(workspace, unit) {
   const plate = workspace.proof(unit);
   const receipt = workspace.register.entries({unit}).at(-1);
   const eligible = inspection.canUse(unit);
+  const continuation = inspection.continuationPlan
+    ? inspection.continuationPlan.unitSummary(unit)
+    : [];
   return {
     unit,
     label: index.unitLabel(unit),
@@ -17,6 +20,7 @@ export function unitDossier(workspace, unit) {
     revision: workspace.revision,
     blockers,
     eligible,
+    continuation,
     inventory: eligible ? projectionInventory(projectUnit(inspection, unit)) : null,
     tree: index.branch(unit).map(row => ({
       id: row.node.id,
@@ -51,6 +55,22 @@ export function nodeDossier(workspace, id) {
     resolved: contract.resolveFields(row.node),
     specification: contract.describe(row.node.kind),
     text: row.node.text,
+    continuation: inspection.continuationPlan?.states.has(id)
+      ? (() => {
+          const state = inspection.continuationPlan.states.get(id);
+          return {
+            id: state.id,
+            linkKey: state.link?.key ?? null,
+            target: state.link?.target ?? null,
+            valid: state.valid,
+            code: state.code,
+            start: state.start,
+            end: state.end,
+            overflow: state.overflow,
+            chain: state.segments.map(segment => ({...segment}))
+          };
+        })()
+      : null,
     issues: issues.map(issue => ({
       issue,
       owner: deskNames[issue.desk],

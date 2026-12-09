@@ -49,6 +49,15 @@ export function nodeInspector(context, id) {
     ["原始属性", JSON.stringify(data.fields)],
     ["认可的属性值", JSON.stringify(data.resolved)]
   ]));
+  if (data.continuation) {
+    const chain = data.continuation;
+    pane.append(factList([
+      ["接续标记", chain.linkKey ? chain.linkKey + " → " + (chain.target ?? "") : "无接续"],
+      ["整条链号段", chain.chain.map(segment => segment.id + " " + segment.start + "–" + segment.end).join(" → ") || "—"],
+      ["本名单号码", chain.start + "–" + chain.end],
+      ["接续状态", chain.valid ? (chain.overflow ? "末号超过两位数" : "合法连续") : "续段隔离：" + chain.code]
+    ]));
+  }
   if (data.text !== undefined) pane.append(element("blockquote", "", data.text));
   for (const item of data.issues) {
     pane.append(note(item.issue.label + " · " + item.issue.detail));

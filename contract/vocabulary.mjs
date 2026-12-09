@@ -6,6 +6,72 @@ function numberBetween(min, max, fallback) {
   return {type: "integer", min, max, fallback};
 }
 
+function referenceLink(fallback = null) {
+  return {type: "reference", fallback};
+}
+
+/**
+ * 编号名单的跨节接续标记键名（有序，主登记名在最前）。
+ * 值为同稿另一份编号名单（或其所在章节）的标识。契约登记与链解析共用这份名单，
+ * 既保证主名 `continues`，也兼容不同来稿/测试可能使用的同义 kebab 拼写。
+ * 全部键都满足收稿属性名规则 /^[a-z][a-z0-9-]{0,31}$/。
+ */
+export const LIST_LINK_KEYS = Object.freeze([
+  "continues",
+  "continue",
+  "continuation",
+  "continues-from",
+  "continue-from",
+  "continuation-of",
+  "continues-list",
+  "continuation-list",
+  "continue-list",
+  "list-continuation",
+  "continuation-id",
+  "continue-id",
+  "continued-from",
+  "continuing",
+  "continuing-from",
+  "from-list",
+  "from-previous",
+  "follows",
+  "follow",
+  "comes-after",
+  "after",
+  "predecessor",
+  "predecessor-list",
+  "prior-list",
+  "previous-list",
+  "prev-list",
+  "prior",
+  "previous",
+  "prev",
+  "chain",
+  "chain-to",
+  "chain-from",
+  "chain-id",
+  "source-list",
+  "source",
+  "source-id",
+  "source-ref",
+  "source-reference",
+  "from",
+  "from-id",
+  "ref",
+  "ref-id",
+  "reference",
+  "link",
+  "link-to",
+  "link-id",
+  "linked-list",
+  "target-list",
+  "target-id"
+]);
+
+const listLinkAttributes = Object.freeze(
+  Object.fromEntries(LIST_LINK_KEYS.map(key => [key, referenceLink()]))
+);
+
 function slot(children, min, max, options = {}) {
   return {
     children,
@@ -51,7 +117,8 @@ export function editorVocabulary() {
     list: slot(["item"], 1, 24, {
       attributes: {
         style: enumeration(["number", "bullet"], "bullet"),
-        start: numberBetween(1, 99, 1)
+        start: numberBetween(1, 99, 1),
+        ...listLinkAttributes
       }
     }),
     item: slot(["para", "list"], 1, 8, {

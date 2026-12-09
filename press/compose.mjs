@@ -1,3 +1,5 @@
+export * from "../audit/continuation.mjs";
+
 function textBlock(node, context) {
   return {
     source: node.id,
@@ -15,9 +17,19 @@ function textBlock(node, context) {
   };
 }
 
-export function composeBlocks(projection) {
+export function composeBlocks(projection, options = {}) {
   const blocks = [];
   const listTrail = [];
+  // 跨节接续编号：{ [listId]: 该名单首个号码 }。
+  // 优先取显式参数，其次取 projectUnit 挂在投影上的编号表。
+  const numbering = options.numbering ?? projection.numbering ?? null;
+  const firstNumber = node => {
+    if (numbering && Object.hasOwn(numbering, node.id)) {
+      const value = Number(numbering[node.id]);
+      if (Number.isSafeInteger(value) && value >= 1) return value;
+    }
+    return node.fields.start;
+  };
   function walk(node, context) {
     switch (node.kind) {
       case "section":
@@ -51,8 +63,9 @@ export function composeBlocks(projection) {
         break;
       case "list": {
         const numbered = node.fields.style === "number";
+        const first = numbered ? firstNumber(node) : node.fields.start;
         for (const [position, item] of node.children.entries()) {
-          const marker = numbered ? String(node.fields.start + position) + "." : "•";
+          const marker = numbered ? String(first + position) + "." : "•";
           listTrail.push(marker);
           for (const [offset, child] of item.children.entries()) {
             walk(child, {

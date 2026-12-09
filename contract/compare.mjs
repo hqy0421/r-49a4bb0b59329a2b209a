@@ -33,7 +33,11 @@ function fieldDelta(left, right) {
     const before = describeValue(a);
     const after = describeValue(b);
     if (before === after && a.type === b.type) continue;
-    const boundary = a.type === "integer" ? [a.min, a.max] : a.values;
+    const boundary = a.type === "integer"
+      ? [a.min, a.max]
+      : a.type === "enum"
+        ? a.values
+        : [a.fallback];
     records.push({
       part: "values",
       field,

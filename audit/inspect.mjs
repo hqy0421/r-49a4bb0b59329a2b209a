@@ -1,6 +1,9 @@
 import {TreeIndex} from "../ir/index.mjs";
 import {acceptsValue, describeValue} from "../contract/policy.mjs";
 import {makeIssue, groupReasons} from "./reasons.mjs";
+import {buildContinuationPlan} from "./continuation.mjs";
+
+export * from "./continuation.mjs";
 
 function inspectChildren(node, rule, add) {
   const size = node.children.length;
@@ -62,16 +65,17 @@ export class Inspection {
     this.contract = contract;
     this.index = new TreeIndex(document);
     const issues = [];
+    const recordIssue = (row, code, detail, field = null) => {
+      const issue = makeIssue(row, code, detail, field);
+      issues.push(issue);
+      for (const [bucket, key] of [[this.#byUnit, row.unit], [this.#byNode, row.node.id]]) {
+        if (!bucket.has(key)) bucket.set(key, []);
+        bucket.get(key).push(issue);
+      }
+    };
     for (const row of this.index.rows()) {
       const node = row.node;
-      const add = (code, detail, field) => {
-        const issue = makeIssue(row, code, detail, field);
-        issues.push(issue);
-        for (const [index, key] of [[this.#byUnit, row.unit], [this.#byNode, node.id]]) {
-          if (!index.has(key)) index.set(key, []);
-          index.get(key).push(issue);
-        }
-      };
+      const add = (code, detail, field) => recordIssue(row, code, detail, field);
       if (row.parentId === null && node.kind !== contract.root) {
         add("root-kind", "版别要求 " + contract.root);
       }
@@ -90,6 +94,21 @@ export class Inspection {
       inspectFields(node, rule, add);
       inspectText(node, rule, contract.layout.runLength, add);
     }
+    // 跨节编号名单接续链：结构合法性、前段当前版核校与整条链的两位数末号。
+    // 此处 #byUnit 只含常规核校理由，正好作为“前段是否实际可交”的判据，
+    // 避免与下面追加的接续理由相互循环。
+    const continuationPlan = buildContinuationPlan(this.index, {
+      isUnitClean: unit => !this.#byUnit.has(null) && !this.#byUnit.has(unit)
+    });
+    for (const diagnostic of continuationPlan.diagnostics) {
+      recordIssue(
+        this.index.row(diagnostic.node),
+        diagnostic.code,
+        diagnostic.detail,
+        diagnostic.field
+      );
+    }
+    this.continuationPlan = continuationPlan;
     this.issues = Object.freeze(issues);
     Object.freeze(this);
   }

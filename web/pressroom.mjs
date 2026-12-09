@@ -91,6 +91,28 @@ export function plateReader(plate) {
   return box;
 }
 
+function continuationPanel(dossier) {
+  const lists = (dossier.continuation ?? []).filter(item => item.target);
+  if (!lists.length) return null;
+  const rows = lists.map(item => {
+    const chainText = item.chain.length
+      ? item.chain.map(segment => segment.id + "·" + segment.start + "–" + segment.end).join(" → ")
+      : item.target;
+    const verdict = item.valid
+      ? status(item.overflow ? "末号超 99" : "已连续", !item.overflow)
+      : status("已隔离：" + (item.code ?? "非法接续"), false);
+    return [
+      item.id,
+      item.linkKey + " → " + item.target,
+      chainText,
+      item.start + "–" + item.end,
+      verdict
+    ];
+  });
+  return details("跨节名单接续（续号沿合法链连续）",
+    table(["名单", "接续标记", "整条链号段", "本名单号码", "状态"], rows), true);
+}
+
 export function pressView(context, dossier) {
   const {workspace, submit, navigate} = context;
   const pane = element("section");
@@ -126,6 +148,8 @@ export function pressView(context, dossier) {
     }
     pane.append(details("隔离理由", list, true));
   }
+  const chainPanel = continuationPanel(dossier);
+  if (chainPanel) pane.append(chainPanel);
   if (dossier.plate) {
     pane.append(plateReader(dossier.plate));
     const old = workspace.register.entries({unit: dossier.unit}).at(-1);

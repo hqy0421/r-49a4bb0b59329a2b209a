@@ -8,6 +8,8 @@ import {simulateEdit, planCorrection} from "../review/amend.mjs";
 import {preparePlate, releaseDecision, comparePlates} from "../press/plate.mjs";
 import {PressRegister} from "../press/register.mjs";
 
+export * from "../audit/continuation.mjs";
+
 export class Workspace {
   #inspection;
   #revision = 1;

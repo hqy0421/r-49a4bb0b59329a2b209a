@@ -12,11 +12,18 @@ export function acceptsValue(spec, value) {
   if (spec.type === "integer") {
     return Number.isSafeInteger(value) && value >= spec.min && value <= spec.max;
   }
-  return spec.type === "enum" && spec.values.includes(value);
+  if (spec.type === "enum") {
+    return spec.values.includes(value);
+  }
+  if (spec.type === "reference") {
+    return value === null || (typeof value === "string" && /^[a-z][a-z0-9-]{0,47}$/.test(value));
+  }
+  return false;
 }
 
 export function describeValue(spec) {
   if (spec.type === "integer") return spec.min + "…" + spec.max;
+  if (spec.type === "reference") return "同稿名单标识";
   return spec.values.join(" / ");
 }
 
@@ -72,6 +79,8 @@ export class Contract {
     for (const [name, spec] of this.fields(node.kind)) {
       const value = node.attrs[name];
       if (value === undefined) {
+        // 接续标识之类的可选引用缺省时不写入生效属性。
+        if (spec.type === "reference") continue;
         fields[name] = spec.fallback;
       } else if (acceptsValue(spec, value)) {
         fields[name] = value;

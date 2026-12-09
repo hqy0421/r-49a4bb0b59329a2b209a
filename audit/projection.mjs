@@ -1,3 +1,5 @@
+import {buildContinuationPlan} from "./continuation.mjs";
+
 export class IsolationError extends Error {
   constructor(unit, issues) {
     super("章节 " + unit + " 待校，无法取稿");
@@ -5,11 +7,16 @@ export class IsolationError extends Error {
     this.unit = unit;
     this.reasons = issues.map(issue => ({
       node: issue.node,
+      unit: issue.unit,
       code: issue.code,
-      field: issue.field
+      field: issue.field,
+      label: issue.label,
+      detail: issue.detail
     }));
   }
 }
+
+export * from "./continuation.mjs";
 
 function copyApproved(node, contract) {
   const result = {
@@ -26,11 +33,17 @@ export function projectUnit(inspection, unit) {
   const issues = inspection.blockers(unit);
   if (issues.length) throw new IsolationError(unit, issues);
   const row = inspection.index.row(unit);
+  const plan = inspection.continuationPlan ??
+    buildContinuationPlan(inspection.index, {
+      isUnitClean: candidate => inspection.canUse(candidate)
+    });
   return {
     edition: inspection.contract.name,
     document: inspection.document.key,
     unit,
-    root: copyApproved(row.node, inspection.contract)
+    root: copyApproved(row.node, inspection.contract),
+    // 每个名单节点在本次排字中使用的首个号码；接续名单取链上前段末号 + 1。
+    numbering: plan.overridesForUnit(unit)
   };
 }
 
